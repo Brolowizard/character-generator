@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>PF2e Character Generator</title>
+</head>
+<body>
+<h1>PF2e Character Generator</h1>
+<button onclick="showCharacter()">ROLL</button>
+<pre id="output"></pre>
+
+<script>
+// --- Data ---
+const ancestry = ["Athamaru","Azarketi","Catfolk","Centaur","Dwarf","Elf","Fetchling",
+  "Goblin","Gnome","Halfling","Hobgoblin","Human","Kholo","Kitsune",
+  "Kobold","Leshy","Lizardfolk","Merfolk","Minotaur","Nagaji","Orc",
+  "Ratfolk","Samsaran","Tanuki","Tengu","Tripkee","Vanara","Wayang"];
+
+const ancestry_weights = [0.05,0.05,0.97,0.73,4.5,4.5,0.49,3,2,3.5,2.92,63,0.12,1.46,2.43,0.97,2.19,0.49,0.24,0.37,3,1.46,0.49,0.12,0.73,0.05,0.12,0.05];
+
+const background = [
+"Academy Dropout (Wyrzucony z Akademii)","Acolyte (Akolita)","Acrobat (Akrobata)","Acupuncturist (Akupunkturzysta)",
+"Aeronaut (Aeronauta)","Alkenstar Outlaw (Banita z Alkenstar)","Alkenstar Sojourner (Podróżnik z Alkenstar)",
+"Alloysmith (Kowal stopów)","Amnesiac (Osoba z amnezją)","Animal Whisperer (Szepczący do zwierząt)","Anti-Magical (Przeciwnik magii)",
+"Anti-Tech Activist (Aktywista anty-technologiczny)","Arcane Revolutionary (Arkana rewolucjonista)","Archaeologist (Archeolog)",
+"Artisan (Rzemieślnik)","Artist (Artysta)","Astrologer (Astrolog)","Astrological Augur (Astrologiczny wróżbita)",
+"Awful Scab (Okropny odszczepieniec)","Bachuan Revolutionary (Rewolucjonista Bachuański)","Back-Alley Doctor (Doktor z zaplecza)",
+"Bandit (Bandyta)","Banished Celestial (Wygnany niebiański)","Barber (Fryzjer)","Barkeep (Barman)","Barrister (Adwokat)",
+"Battle Mechanic (Mechanik bojowy)","Battlefield Scrounger (Łowca na polu bitwy)","Beast Blessed (Błogosławiony przez bestię)",
+"Blessed (Błogosławiony)","Bookkeeper (Księgowy)","Bounty Hunter (Łowca nagród)","Cannoneer (Armatniak)","Charlatan (Szarlatan)",
+"Child of the Twin Village (Dziecko z Podwójnej Wioski)","Chosen One (Wybraniec)","Circuit Judge (Sędzia okręgowy)","Clockfighter (Wojownik zegarowy)",
+"Clockwork Researcher (Badacz mechaniki zegarowej)","Codebreaker (Łamacz kodów)","Combat Carpenter (Ciesiel bojowy)","Combat Chaplain (Kapelan bojowy)",
+"Concordance Researcher (Badacz Harmonii)","Concordance Scout (Skaut Harmonii)","Conscript (Poborowy)","Cook (Kucharz)","Courier (Kurjer)",
+"Criminal (Przestępca)","Crystal Healer (Uzdrowiciel kryształowy)","Cultist (Kultysta)","Curandero (Uzdrawiacz)","Cursed (Przeklęty)",
+"Dauntless (Nieustraszony)","Deckhand (Marynarz pokładowy)","Deep-Sea Diver (Nurek głębinowy)","Dendrologist (Dendrolog)","Deputy (Zastępca)",
+"Detective (Detektyw)","Discarded Duplicate (Porzucony Duplikat)","Disciple of the Gear (Uczeń Mechaniki)","Doomcaller (Zwiastun Zagłady)",
+"Dreamer of the Verdant Moon (Marzyciel Zielonego Księżyca)","Driver (Kierowca)","Droskari Disciple (Uczeń Droskari)","Eagle Hunter (Łowca Orłów)",
+"Eclipseborn (Narodzony z Zaćmienia)","Eidolon Contact (Kontakt z Eidolonem)","Elementally Infused (Przepełniony żywiołami)","Emissary (Wysłannik)",
+"Empty Whispers (Puste Szepty)","Energy Scarred (Naznaczony energią)","Entertainer (Artysta estradowy)","False Medium (Fałszywy Medium)",
+"Farmhand (Robotnik na farmie)","Farmsteader (Właściciel farmy)","Fated Rival (Przeznaczony rywal)","Favored (Uprzywilejowany)","Feral Child (Dziecko dzikie)",
+"Feybound (Związany z Fey)","Field Medic (Sanitariusz polowy)","Fightbreaker (Rozbijacz walk)","Fire Warden (Strażnik ognia)","Firebrand Follower (Zwierzęcy wyznawca płomieni)",
+"Fireworks Performer (Wykonawca sztucznych ogni)","Fortune Teller (Wróżbita)","Free Spirit (Wolny duch)","Gambler (Hazardzista)","Genie-Blessed (Błogosławiony przez dżina)",
+"Gladiator (Gladiator)","Goldhand Arms Dealer (Handlarz bronią Goldhand)","Gossip (Plotkarz)","Grave Robber (Grabarz złodziej)","Guard (Strażnik)",
+"Gunsmith (Rymarz broni palnej)","Harrow-Chosen (Wybraniec Harrow)","Harrow-Led (Prowadzony przez Harrow)","Haunted (Nawiedzony)","Haunted Citizen (Nawiedzony obywatel)",
+"Herbalist (Zielarz)","Hermit (Pustelnik)","Highborn Snoop (Szpieg arystokracji)","Hired Killer (Najemny zabójca)","Hookclaw Digger (Kopacz Hakowego Pazura)",
+"Hounded Thief (Ścigany złodziej)","Hunter (Łowca)","Insurgent (Powstaniec)","Jeweler (Jubiler)","Junk Collector (Zbieracz złomu)","Junker (Złomiarz)",
+"Kaiju Stalker (Ścigacz Kaiju)","Laborer (Robotnik)","Legacy of the Hammer (Dziedzictwo Młota)","Magical Experiment (Eksperyment magiczny)",
+"Magical Merchant (Magiczny kupiec)","Magical Misfit (Magiczny wyrzutek)","Martial Disciple (Uczeń sztuk walki)","Martial Musician (Muzyk bojowy)",
+"Mechanic (Mechanik)","Mechanical Symbiosis (Mechaniczna symbioza)","Medicinal Clocksmith (Zegarmistrz medyczny)","Merchant (Kupiec)","Miner (Górnik)",
+"Mortuarium Survivor (Ocalały z Mortuarium)","Musical Prodigy (Muzyczny cudowne dziecko)","Mystic Tutor (Mistyczny nauczyciel)","Necromancer's Apprentice (Uczeń nekromanty)",
+"Night Watch (Straż nocna)","Noble (Szlachcic)","Nocturnal Navigator (Nocny nawigator)","Nomad (Nomada)","Occult Librarian (Bibliotekarz okultystyczny)",
+"Ocean Diver (Nurek oceaniczny)","Once Bitten (Raz ugryziony)","Otherworldly Mission (Misja z innego świata)","Outrider (Wywiadowca konny)",
+"Ozem Experience (Doświadczenie Ozem)","Pathfinder Recruiter (Rekruter Poszukiwaczy)","Pilgrim (Pielgrzym)","Pillar (Filary)","Plague Doctor (Lekarz plagi)",
+"Planar Migrant (Wędrowiec planarny)","Plant Whisperer (Szepczący do roślin)","Press-Ganged (G&G) (Zwerbowany przymusowo)","Printer (Drukarz)",
+"Prisoner (Więzień)","Professional Letter Writer (Profesjonalny pisarz listów)","Pyre Tender (Opiekun stosu pogrzebowego)","Quartermaster (Intendent)",
+"Quick Refugee (Szybki uchodźca)","Raised by Belief (Wychowany przez wiarę)","Reborn Soul (Odrodzona dusza)","Reclaimed (Odzyskany)",
+"Reclaimed Investigator (Odzyskany badacz)","Refugee (Uchodźca)","Relentless Dedication (Nieugięta oddanie)","Remittance Agent (Agent przekazów)",
+"Report Runner (Biegnący z raportem)","Returned (Powracający)","Revenant (Powracający umarły)","Root Worker (Pracownik rytuałów)","Royalty (Rodzina królewska)",
+"Runaway Noble (Uciekający szlachcic)","Runner (Biegacz)","Saboteur (Sabotażysta)","Sailor (Żeglarz)","Saloon Entertainer (Artysta salonowy)",
+"Saved by Clockwork (Ocalony przez mechanikę zegarową)","Scavenger (Zbieracz)","Scholar (Uczony)","Scion of Slayers (Potomek zabójców)","Scout (Skaut)",
+"Seer of the Dead (Wróżbita umarłych)","Sentinel Reflectance (Strażnik refleksji)","Servant (Służący)","Sewer Dragon (Smok kanałowy)","Sheriff (Szeryf)",
+"Sign Bound (Związany znakami)","Silk Farmer (Hodowca jedwabiu)","Sky Rider (Jeździec nieba)","Song of the Deep (Pieśń głębin)","Spell Seeker (Poszukiwacz zaklęć)",
+"Spotter (Obserwator)","Squire (Giermek)","Starless One (Bezgwiezdny)","Street Preacher (Kaznodzieja uliczny)","Street Urchin (Uliczny dzieciak)",
+"Streetfood Vendor (Sprzedawca ulicznego jedzenia)","Student of Magic (Uczeń magii)","Sun Dancer (Tancerz słońca)","Surge Investigator (Badacz wyładowań)",
+"Tall-Tale (Opowiadacz legend)","Tax Collector (Poborca podatków)","Teacher (Nauczyciel)","Tech-Reliant (Uzależniony od technologii)",
+"Thrill-Seeker (Poszukiwacz wrażeń)","Tide Watcher (Strażnik przypływu)","Tiffin Box Deliverer (Dostawca posiłków)","Time Traveler (Podróżnik w czasie)",
+"Tinker (Majsterkowicz)","Tomb Born (Narodzony w grobowcu)","Toymaker (Twórca zabawek)","Trailblazer (Szlakowy pionier)","Translator (Tłumacz)",
+"Traveling Gourmand (Podróżujący smakosz)","Tyrant Witness (Świadek tyrana)","Undertaker (Zakład pogrzebowy)","Union Representative (Przedstawiciel związku)",
+"Unremarkable (Niepozorny)","Veteran (Weteran)","Wandering Preacher (Wędrowny kaznodzieja)","War Orphan (Sierota wojenny)","Ward (Podopieczny)",
+"Warded by Kami (Chroniony przez Kami)","Warrior (Wojownik)","Waste Walker (Przemierzający odpady)","Weaver (Tkacz)","Willing Host (Dobrowolny gospodarz)",
+"Wished Alive (Pragnący życia)","Zodiac Bound (Związany ze znakiem zodiaku)"
+];
+
+const classes = ["Alchemist","Animist","Barbarian","Bard","Champion","Cleric","Commander",
+"Druid","Exemplar","Fighter","Guardian","Gunslinger","Inventor","Investigator",
+"Kineticist","Magus","Monk","Oracle","Psychic","Ranger","Rogue","Sorcerer",
+"Summoner","Swashbuckler","Thaumaturge","Witch","Wizard"];
+
+const class_weights = [2,0.5,4,7,9,10.5,0.5,2.5,0.5,17.5,0.5,1.25,1,2,1.25,2,2.5,3,1.25,4.5,13.5,5.5,1.5,2,0.75,3,6.5];
+
+const personality = ["Brave","Cowardly","Optimistic","Cynical","Curious","Hot-headed","Calm","Impulsive","Patient","Impatient",
+"Cheerful","Gloomy","Honest","Deceptive","Loyal","Disloyal","Friendly","Aloof","Talkative","Quiet","Prideful","Humble",
+"Stubborn","Flexible","Ambitious","Lazy","Kind","Ruthless","Generous","Selfish"];
+
+const fears = ["Darkness","Heights","Water","Fire","Magic","Spiders","Death","Crowds","Flying","Clowns","Losing Control","Isolation",
+"Failure","Rejection","Pain","Disease","Ghosts","Demons","Animals","Nightmares","Thunder","Lightning","Blood","Snakes","Silence",
+"Change","Authority","Unknown","Being Forgotten","Aging"];
+
+const goals = ["Fame","Wealth","Knowledge","Power","Peace","Revenge","Justice","Freedom","Adventure","Mastery","Love","Family",
+"Friendship","Redemption","Glory","Honor","Exploration","Survival","Creativity","Innovation","Protection","Discovery","Spirituality",
+"Learning Magic","Becoming a Legend","Uncover Secrets","Leading Others","Building a Legacy","Solving Mysteries","Overcoming Fears"];
+
+const flaw = ["Ruddy Faced","Broken Nose","Missing Teeth","Curious Smell","Snaggle Teeth","Huge Nose","Lazy Eye","Large Mole",
+"Ragged Ear","Strange Coloured Eye(s)","Scar on Face","Crooked Nose","Hooked Nose","Flat Nose","Wide Nose","Yellowed Teeth",
+"Pockmarked Skin","Wrinkles","Age Spots","Droopy Eyelids","Bags Under Eyes","Large Ears","Balding Scalp","Receding Hairline",
+"Bowed Legs","Knock-Knees","Hunchback","Crooked Spine","Sagging Skin","Double Chin","Protruding Belly","Flat Chest","Overweight",
+"Extremely Thin","Hirsutism","Missing Fingers","Visible Veins"];
+
+const alignment = ["Lawful Good","Chaotic Good","Neutral Good","Neutral","Neutral Evil","Chaotic Evil","Lawful Evil"];
+
+const gender = ["Man","Woman","Non-binary","Trans Man","Trans Woman"];
+const gender_weights = [65,20,5,5,5];
+
+const orientation = ["Heterosexual","Bisexual","Homosexual","Pansexual","Asexual"];
+const orientation_weights = [80,5,10,2.5,2.5];
+
+// --- Functions ---
+function roll3d6() {
+  return Math.floor(Math.random()*6 + 1) + Math.floor(Math.random()*6 + 1) + Math.floor(Math.random()*6 + 1);
+}
+
+// Losowanie z wagami
+function weightedChoice(array, weights) {
+  let total = weights.reduce((a,b)=>a+b,0);
+  let r = Math.random()*total;
+  for(let i=0;i<array.length;i++){
+    if(r < weights[i]) return array[i];
+    r -= weights[i];
+  }
+  return array[array.length-1];
+}
+
+function generateStats() {
+  return {
+    Strength: roll3d6(),
+    Dexterity: roll3d6(),
+    Constitution: roll3d6(),
+    Wisdom: roll3d6(),
+    Intelligence: roll3d6(),
+    Charisma: roll3d6()
+  };
+}
+
+function generateCharacter() {
+  const char = {};
+  char.Ancestry = weightedChoice(ancestry, ancestry_weights);
+  char.Background = background[Math.floor(Math.random()*background.length)];
+  char.Class = weightedChoice(classes, class_weights);
+  char.Alignment = alignment[Math.floor(Math.random()*alignment.length)];
+  char.Personality = personality[Math.floor(Math.random()*personality.length)];
+  char.Fears = fears[Math.floor(Math.random()*fears.length)];
+  char.Goals = goals[Math.floor(Math.random()*goals.length)];
+  char.Flaw = flaw[Math.floor(Math.random()*flaw.length)];
+  char.Gender = weightedChoice(gender, gender_weights);
+  char.Orientation = weightedChoice(orientation, orientation_weights);
+  char.Stats = generateStats();
+  return char;
+}
+
+// --- Display ---
+function showCharacter() {
+  const char = generateCharacter();
+  let output = "🎲 Generated PF2e Character:\n";
+  output += "----------------------------------------\n";
+  output += `Ancestry: ${char.Ancestry}\n`;
+  output += `Background: ${char.Background}\n`;
+  output += `Class: ${char.Class}\n`;
+  output += "----------------------------------------\n";
+  output += "Stats:\n";
+  for(const [k,v] of Object.entries(char.Stats)){
+    output += `${k}: ${v}\n`;
+  }
+  output += "----------------------------------------\n";
+  output += `Alignment: ${char.Alignment}\n`;
+  output += "----------------------------------------\n";
+  output += `Goals: ${char.Goals}\nPersonality: ${char.Personality}\nFears: ${char.Fears}\nFlaw: ${char.Flaw}\n`;
+  output += "----------------------------------------\n";
+  output += `Gender: ${char.Gender}\nOrientation: ${char.Orientation}\n`;
+  output += "----------------------------------------\n";
+
+  document.getElementById('output').textContent = output;
+}
+</script>
+</body>
+</html>
